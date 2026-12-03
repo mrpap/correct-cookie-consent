@@ -59,9 +59,9 @@ class Consent_Log {
 			return array();
 		}
 		$table = Installer::log_table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE consent_id LIKE %s ORDER BY id DESC LIMIT %d", $wpdb->esc_like( $prefix ) . '%', max( 1, $limit ) ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( 'SELECT * FROM %i WHERE consent_id LIKE %s ORDER BY id DESC LIMIT %d', $table, $wpdb->esc_like( $prefix ) . '%', max( 1, $limit ) ),
 			ARRAY_A
 		);
 		return is_array( $rows ) ? $rows : array();
@@ -78,7 +78,7 @@ class Consent_Log {
 		$table = Installer::log_table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM {$table} ORDER BY id DESC LIMIT %d", max( 1, $limit ) ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d', $table, max( 1, $limit ) ),
 			ARRAY_A
 		);
 		return is_array( $rows ) ? $rows : array();
@@ -95,14 +95,15 @@ class Consent_Log {
 	public function range( string $from_ymd, string $to_ymd, int $limit = 0 ): array {
 		global $wpdb;
 		$table = Installer::log_table();
-		$sql   = "SELECT * FROM {$table} WHERE created_at >= %s AND created_at <= %s ORDER BY id ASC";
-		$args  = array( $from_ymd . ' 00:00:00', $to_ymd . ' 23:59:59' );
+		$from  = $from_ymd . ' 00:00:00';
+		$to    = $to_ymd . ' 23:59:59';
 		if ( $limit > 0 ) {
-			$sql   .= ' LIMIT %d';
-			$args[] = $limit;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE created_at >= %s AND created_at <= %s ORDER BY id ASC LIMIT %d', $table, $from, $to, $limit ), ARRAY_A );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE created_at >= %s AND created_at <= %s ORDER BY id ASC', $table, $from, $to ), ARRAY_A );
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Table name only; values are placeholders.
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
 	}
 
@@ -119,7 +120,8 @@ class Consent_Log {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table} WHERE created_at >= %s AND created_at <= %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				'SELECT COUNT(*) FROM %i WHERE created_at >= %s AND created_at <= %s',
+				$table,
 				$from_ymd . ' 00:00:00',
 				$to_ymd . ' 23:59:59'
 			)
@@ -135,7 +137,7 @@ class Consent_Log {
 	public function get( int $id ): ?array {
 		global $wpdb;
 		$table = Installer::log_table();
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return is_array( $row ) ? $row : null;
 	}
 
@@ -151,7 +153,7 @@ class Consent_Log {
 		$cutoff = gmdate( 'Y-m-d H:i:s', strtotime( '-' . max( 1, $months ) . ' months' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$deleted = $wpdb->query(
-			$wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", $cutoff ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', $table, $cutoff )
 		);
 		return is_int( $deleted ) ? $deleted : 0;
 	}

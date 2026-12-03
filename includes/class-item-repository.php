@@ -48,24 +48,28 @@ class Item_Repository {
 	 */
 	public function all( array $where = array() ): array {
 		global $wpdb;
-		$table   = Installer::items_table();
-		$clauses = array();
-		$values  = array();
+		// Each filter is a switch (1 when set) and its value.
+		$on = array();
+		$is = array();
 		foreach ( self::FILTERS as $key ) {
-			if ( isset( $where[ $key ] ) && is_string( $where[ $key ] ) ) {
-				$clauses[] = "{$key} = %s";
-				$values[]  = $where[ $key ];
-			}
+			$set        = isset( $where[ $key ] ) && is_string( $where[ $key ] );
+			$on[ $key ] = $set ? 1 : 0;
+			$is[ $key ] = $set ? $where[ $key ] : '';
 		}
-		$sql = "SELECT * FROM {$table}";
-		if ( $clauses ) {
-			$sql .= ' WHERE ' . implode( ' AND ', $clauses );
-		}
-		$sql .= ' ORDER BY type ASC, name ASC';
-		if ( $values ) {
-			$sql = $wpdb->prepare( $sql, $values ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table and whitelisted column names only; values are placeholders.
-		}
-		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE ( %d = 0 OR type = %s ) AND ( %d = 0 OR status = %s ) AND ( %d = 0 OR category = %s ) ORDER BY type ASC, name ASC',
+				Installer::items_table(),
+				$on['type'],
+				$is['type'],
+				$on['status'],
+				$is['status'],
+				$on['category'],
+				$is['category']
+			),
+			ARRAY_A
+		);
 		return array_map( array( $this, 'hydrate' ), is_array( $rows ) ? $rows : array() );
 	}
 
@@ -78,7 +82,7 @@ class Item_Repository {
 	public function get( int $id ): ?array {
 		global $wpdb;
 		$table = Installer::items_table();
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return is_array( $row ) ? $this->hydrate( $row ) : null;
 	}
 
@@ -92,7 +96,7 @@ class Item_Repository {
 	public function find( string $type, string $name ): ?array {
 		global $wpdb;
 		$table = Installer::items_table();
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE type = %s AND name = %s", $type, $name ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE type = %s AND name = %s', $table, $type, $name ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return is_array( $row ) ? $this->hydrate( $row ) : null;
 	}
 
@@ -311,7 +315,7 @@ class Item_Repository {
 	public function counts(): array {
 		global $wpdb;
 		$table = Installer::items_table();
-		$row   = $wpdb->get_row( "SELECT SUM(status = 'declared' AND type IN ('cookie','storage')) AS declared, SUM(status = 'needs_review') AS needs_review, SUM(pre_consent = 1) AS pre_consent FROM {$table}", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT SUM(status = 'declared' AND type IN ('cookie','storage')) AS declared, SUM(status = 'needs_review') AS needs_review, SUM(pre_consent = 1) AS pre_consent FROM %i", $table ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$row   = is_array( $row ) ? $row : array();
 		return array(
 			'declared'     => (int) ( $row['declared'] ?? 0 ),

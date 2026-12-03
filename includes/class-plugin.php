@@ -79,7 +79,8 @@ class Plugin {
 		$this->register_module( new Admin\Menu() );
 		$this->register_module( new Conflicts() );
 		$this->register_module( new Cache_Purge() );
-		if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		// The WordPress.org build leaves the updater out; WordPress.org updates those installs itself.
+		if ( ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) && class_exists( Updater::class ) ) {
 			$this->register_module( new Updater() );
 		}
 	}

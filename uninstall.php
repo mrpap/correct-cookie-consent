@@ -13,8 +13,8 @@ global $wpdb;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}correct_cookie_consent_items" );
-$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}correct_cookie_consent_consent_log" );
+$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'correct_cookie_consent_items' ) );
+$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'correct_cookie_consent_consent_log' ) );
 
 delete_option( 'correct_cookie_consent_settings' );
 delete_option( 'correct_cookie_consent_db_version' );

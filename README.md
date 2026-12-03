@@ -41,10 +41,16 @@ bash bin/install-wp-tests.sh   # test WordPress and database
 composer test                  # PHPUnit
 composer lint                  # WordPress Coding Standards
 npm test                       # JavaScript unit tests
-bash bin/build-zip.sh          # build/correct-cookie-consent.zip
+bash bin/build-zip.sh          # GitHub build: build/correct-cookie-consent.zip
+bash bin/build-zip.sh wporg    # WordPress.org build: build/correct-cookie-consent-wporg.zip
 ```
 
-Development happens on `dev`; `main` holds releases. Before merging `dev` into `main`, raise the version (plugin header, `CORRECT_COOKIE_CONSENT_VERSION`, readme `Stable tag` and changelog). `bash bin/check-version.sh origin/main` checks it, and the same check runs on every pull request into `main`. Releases are built by GitHub Actions when a `v*` tag matching the plugin version is pushed.
+Development happens on `dev`; `main` holds releases, and every merge from `dev` into `main` is a release. Before merging, raise the version (plugin header, `CORRECT_COOKIE_CONSENT_VERSION`, readme `Stable tag` and changelog); `bash bin/check-version.sh origin/main` checks it, and the same check runs on every pull request into `main`.
+
+On a merge into `main`, GitHub Actions runs the tests and publishes one version in two builds:
+
+- a GitHub release `vX.Y.Z` with `correct-cookie-consent.zip`, which includes an update checker (and an `Update URI` header), so sites installed from GitHub keep updating from GitHub releases;
+- the WordPress.org plugin directory, built without the update checker, so sites installed from WordPress.org update from there. This step runs once the repository secrets `SVN_USERNAME` and `SVN_PASSWORD` are set.
 
 ## Credits
 

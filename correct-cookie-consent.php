@@ -11,6 +11,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       correct-cookie-consent
  * Domain Path:       /languages
+ * Update URI:        https://github.com/mrpap/correct-cookie-consent
  *
  * @package CorrectCookieConsent
  */

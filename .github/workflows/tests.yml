@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      CCC_DB_HOST: 127.0.0.1
+      CCC_DB_USER: root
+      CCC_DB_PASS: root
+      CCC_MYSQL: mysql
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer, wp-cli
+          extensions: mysqli
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --no-progress
+          npm ci
+
+      - name: Coding standards
+        run: composer lint
+
+      - name: JavaScript tests
+        run: npm test
+
+      - name: Test WordPress and database
+        run: bash bin/install-wp-tests.sh
+
+      - name: PHP tests
+        run: composer test

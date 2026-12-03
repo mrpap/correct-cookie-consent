@@ -1,49 +1,79 @@
 name: Release
 
+# A merge into main is a release. One version, two builds:
+#   - GitHub release vX.Y.Z with correct-cookie-consent.zip (keeps the GitHub update checker),
+#   - WordPress.org plugin directory (no update checker), once SVN credentials are set:
+#     repository secrets SVN_USERNAME (WordPress.org username) and SVN_PASSWORD (the SVN password
+#     from the WordPress.org profile, Account & Security). Without them this step is skipped.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   release:
+    needs: tests
     runs-on: ubuntu-latest
+    env:
+      WPORG_READY: ${{ secrets.SVN_USERNAME != '' && secrets.SVN_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          tools: composer
+          tools: composer, wp-cli
 
-      - name: Install WP-CLI
-        run: |
-          curl -fsSL -o wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
-          php wp-cli.phar --info
-          sudo install -m 0755 wp-cli.phar /usr/local/bin/wp
-
-      - name: Check tag matches version
+      - name: Version
+        id: version
         run: |
           VERSION="$(bash bin/check-version.sh)"
-          if [ "${GITHUB_REF_NAME#v}" != "$VERSION" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match plugin version $VERSION." >&2
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::v$VERSION is already released. Raise the version on dev, then merge into main again." >&2
             exit 1
           fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Build zip
-        run: bash bin/build-zip.sh
+      - name: Build both releases
+        run: |
+          bash bin/build-zip.sh github
+          bash bin/build-zip.sh wporg
 
-      - name: Check zip
-        run: bash bin/check-zip.sh build/correct-cookie-consent.zip
+      - name: Check both releases
+        run: |
+          bash bin/check-zip.sh build/correct-cookie-consent.zip github
+          bash bin/check-zip.sh build/correct-cookie-consent-wporg.zip wporg
 
-      - name: Publish release asset
+      - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" build/correct-cookie-consent.zip --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" build/correct-cookie-consent.zip --generate-notes
-          fi
+          gh release create "v$VERSION" build/correct-cookie-consent.zip \
+            --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+
+      - name: WordPress.org
+        if: env.WPORG_READY == 'true'
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: correct-cookie-consent
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_DIR: build/wporg/correct-cookie-consent
+
+      - name: WordPress.org skipped
+        if: env.WPORG_READY != 'true'
+        run: echo "::notice::WordPress.org deploy skipped. Add the SVN_USERNAME and SVN_PASSWORD secrets once the plugin is approved."

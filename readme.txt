@@ -8,7 +8,7 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Self-contained cookie consent for WordPress: local scan, real cookie declaration, configurable banner and blocking of scripts and embeds until consent.
+Cookie consent that scans your site locally, builds a real cookie declaration and blocks scripts and embeds until visitors agree.
 
 == Description ==
 
