@@ -1,0 +1,773 @@
+/* Correct Cookie Consent: banner, preferences, settings button and blocked-content placeholders. */
+
+/* Reset inside the root so theme styles cannot leak in. */
+#ccc-root,
+#ccc-root *,
+#ccc-root *::before,
+#ccc-root *::after {
+	box-sizing: border-box;
+}
+
+#ccc-root {
+	--ccc-text: #1c1f1a;
+	--ccc-body: #3e433b;
+	--ccc-muted: #5b6157;
+	--ccc-line: #e6e8e3;
+	--ccc-line-soft: #ecede9;
+	--ccc-outline: #c9ccc4;
+	--ccc-locked: #8d9388;
+	--ccc-z: 2147483000;
+	font-family: inherit;
+	font-size: 16px;
+	line-height: 1.5;
+	color: var(--ccc-text);
+	text-align: left;
+}
+
+#ccc-root [hidden] {
+	display: none !important;
+}
+
+#ccc-root h2,
+#ccc-root p,
+#ccc-root label {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-family: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	color: inherit;
+	background: none;
+}
+
+#ccc-root button {
+	margin: 0;
+	font: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	text-shadow: none;
+	box-shadow: none;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+#ccc-root svg {
+	display: inline-block;
+	flex-shrink: 0;
+	vertical-align: middle;
+}
+
+#ccc-root :focus {
+	outline: none;
+}
+
+#ccc-root :focus-visible {
+	outline: 2px solid var(--ccc-accent);
+	outline-offset: 2px;
+}
+
+#ccc-root .ccc-sr {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Shared type and buttons. */
+#ccc-root .ccc-title {
+	font-size: 19px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--ccc-text);
+}
+
+#ccc-root .ccc-link {
+	color: var(--ccc-accent-text, var(--ccc-accent));
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+#ccc-root .ccc-link:hover {
+	text-decoration-thickness: 2px;
+}
+
+#ccc-root .ccc-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 46px;
+	padding: 0 16px;
+	border: 1.5px solid var(--ccc-accent);
+	border-radius: 8px;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+#ccc-root .ccc-btn-primary {
+	background: var(--ccc-accent);
+	color: var(--ccc-accent-ink);
+}
+
+#ccc-root .ccc-btn-primary:hover {
+	filter: brightness(0.92);
+}
+
+#ccc-root .ccc-btn-outline {
+	min-height: 44px;
+	border-color: var(--ccc-outline);
+	background: #fff;
+	color: var(--ccc-text);
+	font-size: 14.5px;
+	font-weight: 500;
+}
+
+#ccc-root .ccc-btn-outline:hover {
+	border-color: var(--ccc-muted);
+}
+
+/* Banner: a light dim that never blocks the page, with a card at the bottom centre. */
+#ccc-root .ccc-banner {
+	position: fixed;
+	inset: 0;
+	z-index: var(--ccc-z);
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	padding: 0 16px 32px;
+	background: rgba(20, 22, 18, 0.25);
+	pointer-events: none;
+}
+
+#ccc-root .ccc-card {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	width: 100%;
+	max-width: 960px;
+	max-height: calc(100vh - 48px);
+	overflow: auto;
+	padding: 26px 32px 14px;
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+	pointer-events: auto;
+	animation: ccc-rise 0.2s ease-out;
+}
+
+#ccc-root .ccc-banner-body {
+	display: flex;
+	align-items: flex-end;
+	gap: 32px;
+}
+
+#ccc-root .ccc-banner-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+
+#ccc-root .ccc-text {
+	font-size: 14.5px;
+	line-height: 1.55;
+	color: var(--ccc-body);
+}
+
+#ccc-root .ccc-actions {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 260px;
+}
+
+#ccc-root .ccc-actions-row {
+	display: flex;
+	gap: 10px;
+}
+
+#ccc-root .ccc-actions-row .ccc-btn {
+	flex: 1 1 0;
+}
+
+/* Preferences modal. */
+#ccc-root .ccc-modal {
+	position: fixed;
+	inset: 0;
+	z-index: calc(var(--ccc-z) + 1);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(20, 22, 18, 0.45);
+}
+
+#ccc-root .ccc-dialog {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 640px;
+	max-height: calc(100vh - 32px);
+	overflow: auto;
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+	animation: ccc-rise 0.2s ease-out;
+}
+
+#ccc-root .ccc-modal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 20px 16px 8px 28px;
+}
+
+#ccc-root .ccc-modal-head .ccc-title {
+	flex: 1;
+	font-size: 20px;
+}
+
+#ccc-root .ccc-close {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--ccc-body);
+}
+
+#ccc-root .ccc-close:hover {
+	background: #f3f4f1;
+}
+
+#ccc-root .ccc-intro {
+	padding: 0 28px 16px;
+	font-size: 14px;
+	line-height: 1.55;
+	color: var(--ccc-body);
+}
+
+#ccc-root .ccc-cats {
+	border-top: 1px solid var(--ccc-line);
+}
+
+#ccc-root .ccc-cat {
+	display: flex;
+	align-items: flex-start;
+	gap: 20px;
+	padding: 16px 28px;
+	border-bottom: 1px solid var(--ccc-line);
+}
+
+#ccc-root .ccc-cat-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+#ccc-root .ccc-cat-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 8px;
+}
+
+#ccc-root .ccc-cat-name {
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+#ccc-root .ccc-cat-locked .ccc-cat-name {
+	cursor: default;
+}
+
+#ccc-root .ccc-cat-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: #f1f2ef;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+	color: var(--ccc-body);
+}
+
+#ccc-root .ccc-cat-pill-unused {
+	border: 1px solid var(--ccc-outline);
+	background: transparent;
+	color: var(--ccc-muted);
+}
+
+#ccc-root .ccc-cat-unused .ccc-cat-name {
+	color: var(--ccc-muted);
+	cursor: default;
+}
+
+#ccc-root .ccc-cat-note {
+	display: block;
+	margin-top: 2px;
+	font-size: 13px;
+	color: var(--ccc-muted);
+}
+
+#ccc-root .ccc-cat-items {
+	margin-top: 4px;
+}
+
+#ccc-root .ccc-cat-summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--ccc-accent-text, var(--ccc-accent));
+	list-style: none;
+	cursor: pointer;
+}
+
+#ccc-root .ccc-cat-summary::-webkit-details-marker {
+	display: none;
+}
+
+#ccc-root .ccc-cat-summary::after {
+	content: "";
+	width: 7px;
+	height: 7px;
+	margin: -3px 0 0 8px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg);
+}
+
+#ccc-root .ccc-cat-items[open] > .ccc-cat-summary::after {
+	margin-top: 3px;
+	transform: rotate(-135deg);
+}
+
+#ccc-root .ccc-item-list {
+	margin: 6px 0 0;
+	padding: 0;
+	border: 1px solid var(--ccc-line);
+	border-radius: 8px;
+	list-style: none;
+	font-size: 13px;
+}
+
+#ccc-root .ccc-item {
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr);
+	gap: 12px;
+	margin: 0;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--ccc-line-soft);
+}
+
+#ccc-root .ccc-item:last-child {
+	border-bottom: 0;
+}
+
+#ccc-root .ccc-item-name {
+	overflow-wrap: anywhere;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	color: var(--ccc-text);
+}
+
+#ccc-root .ccc-item-provider {
+	color: var(--ccc-body);
+}
+
+#ccc-root .ccc-item-detail {
+	color: var(--ccc-muted);
+}
+
+#ccc-root .ccc-cat-desc {
+	font-size: 13.5px;
+	line-height: 1.5;
+	color: #4a4f47;
+}
+
+/* Toggle: a real checkbox laid over the track, so clicks, labels and keyboard all work. */
+#ccc-root .ccc-switch {
+	position: relative;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 44px;
+	margin-top: -9px;
+}
+
+#ccc-root .ccc-switch-input {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+#ccc-root .ccc-switch-input:disabled {
+	cursor: default;
+}
+
+#ccc-root .ccc-switch-track {
+	position: relative;
+	width: 46px;
+	height: 26px;
+	border-radius: 13px;
+	background: var(--ccc-outline);
+	transition: background-color 0.15s ease;
+}
+
+#ccc-root .ccc-switch-track::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	transition: transform 0.15s ease;
+}
+
+#ccc-root .ccc-switch-input:checked + .ccc-switch-track {
+	background: var(--ccc-accent);
+}
+
+#ccc-root .ccc-switch-input:checked + .ccc-switch-track::after {
+	transform: translateX(20px);
+}
+
+#ccc-root .ccc-switch-input:disabled + .ccc-switch-track {
+	background: var(--ccc-locked);
+}
+
+/* A category the site does not use: an empty, dashed switch that cannot be turned on. */
+#ccc-root .ccc-cat-unused .ccc-switch-input:disabled + .ccc-switch-track {
+	border: 1.5px dashed var(--ccc-outline);
+	background: #f1f2ef;
+}
+
+#ccc-root .ccc-cat-unused .ccc-switch-track::after {
+	top: 2px;
+	left: 2px;
+	border: 1.5px solid var(--ccc-outline);
+	box-shadow: none;
+}
+
+#ccc-root .ccc-switch-input:focus-visible + .ccc-switch-track {
+	outline: 2px solid var(--ccc-accent);
+	outline-offset: 2px;
+}
+
+#ccc-root .ccc-modal-actions {
+	display: flex;
+	gap: 10px;
+	padding: 20px 28px;
+}
+
+#ccc-root .ccc-modal-actions .ccc-btn {
+	flex: 1 1 0;
+	min-height: 46px;
+	font-size: 14.5px;
+	font-weight: 600;
+}
+
+/* Floating settings button, shown after a choice. */
+#ccc-root .ccc-settings-button {
+	position: fixed;
+	bottom: 16px;
+	z-index: calc(var(--ccc-z) - 1);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid var(--ccc-line);
+	border-radius: 50%;
+	background: #fff;
+	color: var(--ccc-accent-text, var(--ccc-accent));
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+#ccc-root .ccc-settings-button.ccc-pos-bottom-left,
+#ccc-root .ccc-settings-button.ccc-pos-top-left {
+	left: 16px;
+}
+
+#ccc-root .ccc-settings-button.ccc-pos-bottom-right,
+#ccc-root .ccc-settings-button.ccc-pos-top-right {
+	right: 16px;
+}
+
+#ccc-root .ccc-settings-button.ccc-pos-top-left,
+#ccc-root .ccc-settings-button.ccc-pos-top-right {
+	top: 16px;
+	bottom: auto;
+}
+
+/* Banner layouts. Every layout keeps the dim; it never takes clicks, so it is not a cookie wall. */
+#ccc-root.ccc-layout-card-top .ccc-banner {
+	align-items: flex-start;
+	padding: 32px 16px 0;
+}
+
+#ccc-root.ccc-layout-card-middle .ccc-banner {
+	align-items: center;
+	padding: 16px;
+}
+
+#ccc-root.ccc-layout-bar-top .ccc-banner,
+#ccc-root.ccc-layout-bar-bottom .ccc-banner {
+	padding: 0;
+}
+
+#ccc-root.ccc-layout-bar-top .ccc-banner {
+	align-items: flex-start;
+}
+
+#ccc-root.ccc-layout-bar-top .ccc-card,
+#ccc-root.ccc-layout-bar-bottom .ccc-card {
+	max-width: none;
+	padding: 20px max(24px, calc((100% - 1200px) / 2)) 10px;
+	border-radius: 0;
+}
+
+#ccc-root .ccc-settings-button:hover {
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+@keyframes ccc-rise {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* Small screens: full-width card, stacked layout, 44px targets. */
+@media (max-width: 640px) {
+	#ccc-root .ccc-banner {
+		padding: 0;
+	}
+
+	#ccc-root .ccc-card {
+		max-height: 85vh;
+		padding: 20px 16px 8px;
+		border-radius: 14px 14px 0 0;
+	}
+
+	/* Phones: every layout spans the width; top layouts stick to the top, the others to the bottom. */
+	#ccc-root.ccc-layout-card-top .ccc-banner,
+	#ccc-root.ccc-layout-bar-top .ccc-banner {
+		align-items: flex-start;
+		padding: 0;
+	}
+
+	#ccc-root.ccc-layout-card-middle .ccc-banner,
+	#ccc-root.ccc-layout-bar-bottom .ccc-banner {
+		align-items: flex-end;
+		padding: 0;
+	}
+
+	#ccc-root.ccc-layout-card-top .ccc-card,
+	#ccc-root.ccc-layout-bar-top .ccc-card {
+		padding: 20px 16px 8px;
+		border-radius: 0 0 14px 14px;
+	}
+
+	#ccc-root.ccc-layout-bar-bottom .ccc-card {
+		padding: 20px 16px 8px;
+		border-radius: 14px 14px 0 0;
+	}
+
+	#ccc-root .ccc-banner-body {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 18px;
+	}
+
+	#ccc-root .ccc-actions {
+		min-width: 0;
+	}
+
+	#ccc-root .ccc-modal {
+		align-items: flex-end;
+		padding: 0;
+	}
+
+	#ccc-root .ccc-dialog {
+		max-height: 92vh;
+		border-radius: 14px 14px 0 0;
+	}
+
+	#ccc-root .ccc-modal-head {
+		padding: 16px 8px 8px 16px;
+	}
+
+	#ccc-root .ccc-intro,
+	#ccc-root .ccc-cat,
+	#ccc-root .ccc-modal-actions {
+		padding-right: 16px;
+		padding-left: 16px;
+	}
+
+	#ccc-root .ccc-modal-actions {
+		flex-direction: column;
+	}
+
+	#ccc-root .ccc-item {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 2px 12px;
+	}
+
+	#ccc-root .ccc-item-name {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#ccc-root *,
+	#ccc-root *::before,
+	#ccc-root *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+/* Blocked-content placeholders (content injected by consent.js, outside #ccc-root). */
+.ccc-blocked-embed,
+.ccc-blocked-widget {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	width: 100%;
+	max-width: 100%;
+	padding: 32px;
+	border-radius: 12px;
+	font-family: inherit;
+	text-align: center;
+}
+
+.ccc-blocked-embed *,
+.ccc-blocked-widget * {
+	box-sizing: border-box;
+}
+
+.ccc-blocked-embed {
+	min-height: 220px;
+	aspect-ratio: 16 / 9;
+	background: #2a2d28;
+	color: #f2f3f0;
+}
+
+.ccc-blocked-widget {
+	min-height: 140px;
+	border: 1px dashed #c9ccc4;
+	background: #f3f4f1;
+	color: #1c1f1a;
+}
+
+.ccc-blocked-embed .ccc-ph-icon,
+.ccc-blocked-widget .ccc-ph-icon {
+	width: 40px;
+	height: 40px;
+}
+
+.ccc-blocked-embed .ccc-ph-text,
+.ccc-blocked-widget .ccc-ph-text {
+	max-width: 440px;
+	margin: 0;
+	font-size: 15.5px;
+	line-height: 1.55;
+	color: inherit;
+}
+
+.ccc-blocked-embed .ccc-ph-actions,
+.ccc-blocked-widget .ccc-ph-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+}
+
+.ccc-blocked-embed .ccc-ph-accept,
+.ccc-blocked-widget .ccc-ph-accept {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--ccc-accent, #2f4bc7);
+	color: var(--ccc-accent-ink, #fff);
+	font: inherit;
+	font-size: 14.5px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ccc-blocked-embed .ccc-ph-open,
+.ccc-blocked-widget .ccc-ph-open {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 16px;
+	font-size: 14px;
+	color: inherit;
+	opacity: 0.85;
+	text-decoration: underline;
+}
+
+.ccc-blocked-embed :focus-visible,
+.ccc-blocked-widget :focus-visible {
+	outline: 2px solid var(--ccc-accent, #2f4bc7);
+	outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+	.ccc-blocked-embed,
+	.ccc-blocked-widget {
+		padding: 20px 16px;
+	}
+
+	.ccc-blocked-embed {
+		aspect-ratio: auto;
+	}
+}

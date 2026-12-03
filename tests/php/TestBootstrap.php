@@ -1,0 +1,35 @@
+<?php
+/**
+ * Bootstrap smoke tests.
+ *
+ * @package CorrectCookieConsent
+ */
+
+use CorrectCookieConsent\Plugin;
+
+/**
+ * Verifies the plugin loads and the autoloader is safe.
+ */
+class TestBootstrap extends WP_UnitTestCase {
+
+	/**
+	 * Version constant is defined.
+	 */
+	public function test_version_constant_is_defined() {
+		$this->assertTrue( defined( 'CORRECT_COOKIE_CONSENT_VERSION' ) );
+	}
+
+	/**
+	 * Plugin singleton is available.
+	 */
+	public function test_plugin_instance() {
+		$this->assertInstanceOf( Plugin::class, Plugin::instance() );
+	}
+
+	/**
+	 * Missing classes return false quietly.
+	 */
+	public function test_autoloader_ignores_missing_class() {
+		$this->assertFalse( class_exists( 'CorrectCookieConsent\Does_Not_Exist' ) );
+	}
+}
